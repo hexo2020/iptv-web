@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPTV 直播</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- HLS.js（开源 HLS 播放器，Chrome/Firefox 用） -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+    <!-- dash.js（开源 DASH 播放器，备用） -->
+    <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.0/dist/dash.all.min.js"></script>
+</head>
+<body>
+    <div class="app">
+        <!-- 顶部栏 -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="logo">📺</span>
+                <h1>IPTV 直播</h1>
+            </div>
+            <div class="topbar-actions">
+                <input type="text" id="search" placeholder="搜索频道…" />
+                <button id="loadSourceBtn" class="btn">加载源</button>
+                <button id="reloadBtn" class="btn-icon" title="重新加载">↻</button>
+            </div>
+        </header>
+
+        <!-- 主体：左列表 + 右播放 -->
+        <main class="main">
+            <!-- 左侧频道列表 -->
+            <aside class="sidebar">
+                <div class="source-status" id="sourceStatus">未加载源</div>
+                <nav class="categories" id="categories">
+                    <div class="empty-hint">
+                        <p>请先点击右上角"加载源"按钮</p>
+                        <p class="muted">支持 m3u / m3u8 格式</p>
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- 右侧播放器 -->
+            <section class="player-wrap">
+                <div class="player-container">
+                    <video id="player" controls playsinline></video>
+                    <div class="player-overlay" id="playerOverlay">
+                        <div class="overlay-content">
+                            <div class="big-icon">📺</div>
+                            <h2>选择一个频道开始观看</h2>
+                            <p class="muted">左侧点击任意频道即可播放</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="now-playing" id="nowPlaying">
+                    <div class="np-title">未播放</div>
+                    <div class="np-meta muted">—</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 加载源弹窗 -->
+    <div class="modal" id="loadModal" hidden>
+        <div class="modal-content">
+            <h2>加载直播源</h2>
+            <p class="muted">选择一个内置源，或输入自己的 m3u/m3u8 URL</p>
+
+            <div class="source-list">
+                <h3>内置公开源</h3>
+                <div class="source-item" data-url="https://iptv-org.github.io/iptv/countries/cn.m3u">
+                    <div class="si-name">IPTV-org 中国频道</div>
+                    <div class="si-desc">iptv-org 官方，147 个频道</div>
+                </div>
+                <div class="source-item" data-url="https://raw.githubusercontent.com/frankwuzp/iptv-cn/main/tv-ipv4-cn.m3u">
+                    <div class="si-name">frankwuzp 国内通用</div>
+                    <div class="si-desc">101 个频道 · CCTV/卫视/CHC/凤凰</div>
+                </div>
+                <div class="source-item" data-url="https://raw.githubusercontent.com/frankwuzp/iptv-cn/main/tv-ipv4-cmcc.m3u">
+                    <div class="si-name">frankwuzp 广东移动源</div>
+                    <div class="si-desc">移动信号源</div>
+                </div>
+                <div class="source-item" data-url="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">
+                    <div class="si-name">Mux 测试流</div>
+                    <div class="si-desc">Mux 公开测试流 · 适合先验证播放器</div>
+                </div>
+                <div class="source-item" data-url="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8">
+                    <div class="si-name">Unified Streaming 演示</div>
+                    <div class="si-desc">HLS 演示源 · 验证播放器</div>
+                </div>
+            </div>
+
+            <h3>自定义 URL</h3>
+            <div class="custom-input">
+                <input type="text" id="customUrl" placeholder="https://example.com/playlist.m3u 或单条 m3u8 URL" />
+                <button id="loadCustomBtn" class="btn-primary">加载</button>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <span class="muted small" style="margin-right:4px">单条流测试:</span>
+                <button class="chip" data-single="https://liveop.cctv.cn/hls/4KHD/playlist.m3u8">CCTV-4K</button>
+                <button class="chip" data-single="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Mux</button>
+                <button class="chip" data-single="https://playtv-live.ifeng.com/live/06OLEGEGM4G.m3u8">凤凰中文</button>
+            </div>
+
+            <p class="muted small">提示：第三方公开源随时可能失效，频道播放质量取决于源</p>
+
+            <button class="modal-close" id="closeModal">×</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
